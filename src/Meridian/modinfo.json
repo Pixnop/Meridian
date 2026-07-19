@@ -1,0 +1,14 @@
+{
+  "type": "code",
+  "modid": "meridian",
+  "name": "Meridian",
+  "version": "0.0.1",
+  "description": "Per-dimension sky, weather and visual time for Manifold custom dimensions. Companion to Manifold. Pre-release scaffolding; no gameplay behavior yet.",
+  "authors": ["Pixnop"],
+  "side": "Client",
+  "dependencies": {
+    "game": "",
+    "survival": "",
+    "manifold": "0.4.1"
+  }
+}

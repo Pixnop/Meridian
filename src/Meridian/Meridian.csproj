@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Meridian</AssemblyName>
+    <RootNamespace>Meridian</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VINTAGE_STORY)\VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VintagestoryLib">
+      <HintPath>$(VINTAGE_STORY)\VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VSEssentials">
+      <HintPath>$(VINTAGE_STORY)\Mods\VSEssentials.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!--
+      Manifold is consumed as the published NuGet package, not a ProjectReference:
+      this repo is standalone and dogfoods Manifold's public API surface.
+      ExcludeAssets=runtime keeps Manifold.dll out of Meridian's build output / mod zip;
+      at runtime the Manifold mod (see modinfo.json dependencies) provides it.
+    -->
+    <PackageReference Include="Pixnop.Manifold" Version="0.4.1">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="modinfo.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="modicon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!--
+    Builds the Mod DB release zip (dll + modinfo + modicon, no game or Manifold dlls).
+    Usage: dotnet build src/Meridian/Meridian.csproj -c Release -t:PackMod
+    Output: release/Meridian-<version>.zip at the repo root (same naming as published releases).
+  -->
+  <Target Name="PackMod" DependsOnTargets="Build">
+    <PropertyGroup>
+      <ModStageDir>$(BaseIntermediateOutputPath)modzip/</ModStageDir>
+      <ModReleaseDir>$(MSBuildThisFileDirectory)../../release/</ModReleaseDir>
+      <ModZipPath>$(ModReleaseDir)Meridian-$(Version).zip</ModZipPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <ModZipFile Include="$(TargetDir)Meridian.dll" />
+      <ModZipFile Include="$(TargetDir)modinfo.json" />
+      <ModZipFile Include="$(TargetDir)modicon.png" />
+    </ItemGroup>
+    <RemoveDir Directories="$(ModStageDir)" />
+    <Copy SourceFiles="@(ModZipFile)" DestinationFolder="$(ModStageDir)" />
+    <MakeDir Directories="$(ModReleaseDir)" />
+    <ZipDirectory SourceDirectory="$(ModStageDir)" DestinationFile="$(ModZipPath)" Overwrite="true" />
+    <Message Importance="high" Text="Packed mod zip: $(ModZipPath)" />
+  </Target>
+
+</Project>
